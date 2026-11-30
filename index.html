@@ -657,14 +657,14 @@
         if (fs.solved) {
             card.className = 'final-boss-card completed';
             card.innerHTML = `
-                <div class="final-boss-title active">Final Boss</div>
+                <div class="final-boss-title active">Surprise Activity</div>
                 <div class="final-boss-word">${FINAL.word}</div>
                 <div class="card-label" style="color:#ff6b9d;margin-top:4px;">Completed!</div>`;
             card.addEventListener('click', () => openModal(4));
         } else if (allSolved) {
             card.className = 'final-boss-card unlocked';
             card.innerHTML = `
-                <div class="final-boss-title active">Final Boss</div>
+                <div class="final-boss-title active">Surprise Activity</div>
                 <div class="lock-icon">UNLOCKED</div>
                 <div class="card-label" style="color:#ff6b9d;">The lock is broken &mdash; dare you try?</div>
                 <div class="progress-bar">${dots}</div>`;
@@ -672,7 +672,7 @@
         } else {
             card.className = 'final-boss-card';
             card.innerHTML = `
-                <div class="final-boss-title">Final Boss</div>
+                <div class="final-boss-title">Surprise Activity</div>
                 <div class="lock-icon">LOCKED</div>
                 <div class="final-boss-locked-text">Solve all 4 wordles to unlock</div>
                 <div class="progress-bar">${dots}</div>`;
