@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lexi Wordle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0d1b2a;
+            color: #ffffff;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            padding: 24px 20px 16px;
+            text-align: center;
+            border-bottom: 1px solid #1e3a4a;
+            width: 100%;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 6px;
+            color: #00bcd4;
+            text-transform: uppercase;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            color: #80deea;
+            margin-top: 6px;
+            letter-spacing: 2px;
+        }
+
+        .main-content {
+            padding: 32px 20px 40px;
+            max-width: 560px;
+            width: 100%;
+        }
+
+        .wordles-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .wordle-card {
+            background: #1a2b3c;
+            border: 2px solid #1e3a4a;
+            border-radius: 14px;
+            padding: 28px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            user-select: none;
+        }
+
+        .wordle-card:hover {
+            border-color: #00bcd4;
+            box-shadow: 0 0 24px rgba(0, 188, 212, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .wordle-card.solved {
+            border-color: #538d4e;
+            background: #0f1f10;
+        }
+
+        .wordle-card.solved:hover {
+            border-color: #6aaa64;
+            box-shadow: 0 0 24px rgba(106, 170, 100, 0.2);
+        }
+
+        .card-question {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #00bcd4;
+            line-height: 1;
+        }
+
+        .card-label {
+            font-size: 0.7rem;
+            color: #80deea;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .card-word {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: 5px;
+            color: #6aaa64;
+        }
+
+        .card-check {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #538d4e;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        /* Final boss */
+        .final-boss-card {
+            background: #1a2b3c;
+            border: 2px solid #1e3a4a;
+            border-radius: 14px;
+            padding: 28px 24px;
+            text-align: center;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .final-boss-card.unlocked {
+            cursor: pointer;
+            border-color: #ff6b9d;
+            background: #1f1020;
+        }
+
+        .final-boss-card.unlocked:hover {
+            box-shadow: 0 0 32px rgba(255, 107, 157, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .final-boss-card.completed {
+            cursor: pointer;
+            border-color: #ff6b9d;
+            background: #1f1020;
+        }
+
+        .final-boss-title {
+            font-size: 0.65rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #4a6a7a;
+            margin-bottom: 14px;
+        }
+
+        .final-boss-title.active {
+            color: #ff6b9d;
+        }
+
+        .lock-icon {
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+            display: block;
+            color: #3a5a6a;
+        }
+
+        .final-boss-card.unlocked .lock-icon {
+            color: #ff6b9d;
+        }
+
+        .final-boss-locked-text {
+            font-size: 0.8rem;
+            color: #3a5a6a;
+            margin-top: 8px;
+        }
+
+        .progress-bar {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 14px;
+        }
+
+        .progress-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #1e3a4a;
+            transition: background 0.4s;
+        }
+
+        .progress-dot.done {
+            background: #538d4e;
+        }
+
+        .final-boss-word {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 6px;
+            color: #ff6b9d;
+            margin: 8px 0 4px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: #0d1b2a;
+            border: 1px solid #1e3a4a;
+            border-radius: 18px;
+            padding: 22px 18px 18px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 92vh;
+            overflow-y: auto;
+            transform: scale(0.94) translateY(8px);
+            transition: transform 0.22s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .modal-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #00bcd4;
+        }
+
+        .modal-title.final {
+            color: #ff6b9d;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #4a6a7a;
+            font-size: 1.3rem;
+            cursor: pointer;
+            line-height: 1;
+            padding: 4px 6px;
+            border-radius: 6px;
+            transition: color 0.15s;
+        }
+
+        .modal-close:hover {
+            color: #ffffff;
+        }
+
+        /* Clues section (final boss) */
+        .clues-section {
+            margin-bottom: 14px;
+            padding: 12px 14px;
+            background: #0a1520;
+            border-radius: 10px;
+            border: 1px solid #1e3a4a;
+        }
+
+        .clues-title {
+            font-size: 0.65rem;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #80deea;
+            margin-bottom: 8px;
+        }
+
+        .clues-list {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .clue-word {
+            background: #0d1b2a;
+            border: 1px solid #538d4e;
+            color: #6aaa64;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+        }
+
+        /* Result banner */
+        .result-message {
+            text-align: center;
+            padding: 11px 14px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+        }
+
+        .result-message.win {
+            background: #0a1f0a;
+            border: 1px solid #538d4e;
+            color: #6aaa64;
+        }
+
+        .result-message.win.final {
+            background: #1f0a14;
+            border: 1px solid #ff6b9d;
+            color: #ff6b9d;
+        }
+
+        .result-message.lose {
+            background: #1f0a0a;
+            border: 1px solid #8b3a3a;
+            color: #cf6679;
+        }
+
+        /* Game grid */
+        .game-grid {
+            display: grid;
+            grid-template-rows: repeat(6, 1fr);
+            gap: 5px;
+            margin-bottom: 18px;
+            max-width: 310px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .guess-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+        }
+
+        .tile {
+            aspect-ratio: 1;
+            border: 2px solid #1e3a4a;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            background: #0d1b2a;
+            color: #ffffff;
+            transition: border-color 0.1s;
+        }
+
+        .tile.filled {
+            border-color: #3a5a6a;
+        }
+
+        .tile.correct {
+            background: #538d4e;
+            border-color: #538d4e;
+        }
+
+        .tile.present {
+            background: #b59f3b;
+            border-color: #b59f3b;
+        }
+
+        .tile.absent {
+            background: #3a3a3c;
+            border-color: #3a3a3c;
+        }
+
+        @keyframes pop {
+            0%   { transform: scale(1); }
+            50%  { transform: scale(1.14); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%      { transform: translateX(-6px); }
+            40%      { transform: translateX(6px); }
+            60%      { transform: translateX(-4px); }
+            80%      { transform: translateX(4px); }
+        }
+
+        .tile.pop {
+            animation: pop 0.12s ease;
+        }
+
+        .tile.shake {
+            animation: shake 0.38s ease;
+        }
+
+        /* Keyboard */
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .key-row {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .key {
+            height: 54px;
+            min-width: 32px;
+            padding: 0 4px;
+            border: none;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #000000;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: background 0.15s, color 0.15s;
+            flex: 1;
+            max-width: 42px;
+        }
+
+        .key.wide {
+            min-width: 56px;
+            max-width: 60px;
+            font-size: 0.68rem;
+        }
+
+        .key.correct {
+            background: #538d4e;
+            color: #ffffff;
+        }
+
+        .key.present {
+            background: #b59f3b;
+            color: #ffffff;
+        }
+
+        .key.absent {
+            background: #3a3a3c;
+            color: #ffffff;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 76px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-6px);
+            background: #ffffff;
+            color: #000000;
+            padding: 9px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            z-index: 300;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s, transform 0.18s;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e3a4a; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Lexi Wordle</h1>
+    <p>Happy 21st Sexi Lexi</p>
+</header>
+
+<div class="main-content">
+    <div class="wordles-grid" id="wordles-grid"></div>
+    <div id="final-boss-card" class="final-boss-card"></div>
+</div>
+
+<div id="modal-overlay" class="modal-overlay">
+    <div class="modal" id="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="modal-title"></div>
+            <button class="modal-close" id="modal-close">&#10005;</button>
+        </div>
+        <div id="clues-section" class="clues-section" style="display:none;">
+            <div class="clues-title">Your Clues</div>
+            <div class="clues-list" id="clues-list"></div>
+        </div>
+        <div id="result-message" class="result-message" style="display:none;"></div>
+        <div class="game-grid" id="game-grid"></div>
+        <div class="keyboard" id="keyboard"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    // ─── Config ───────────────────────────────────────────────────────────────
+    const WORDLES = [
+        { word: 'SPICY', label: "Roll'd" },
+        { word: 'FLAKE', label: 'Blitz Bar' },
+        { word: 'SWELL', label: 'Beach' },
+        { word: 'BOARD', label: 'Cheese' },
+    ];
+    const FINAL = { word: 'ABODE', label: 'Surprise Activity' };
+    const MAX_GUESSES = 6;
+    const WORD_LENGTH = 5;
+
+    const KEY_ROWS = [
+        ['Q','W','E','R','T','Y','U','I','O','P'],
+        ['A','S','D','F','G','H','J','K','L'],
+        ['ENTER','Z','X','C','V','B','N','M','DEL'],
+    ];
+
+    // ─── State ────────────────────────────────────────────────────────────────
+    let activeIndex = null;
+    let state = loadState();
+
+    function defaultState() {
+        return {
+            wordles: WORDLES.map(() => ({ guesses: [], current: '', solved: false, failed: false })),
+            final: { guesses: [], current: '', solved: false, failed: false }
+        };
+    }
+
+    function loadState() {
+        try {
+            const s = localStorage.getItem('lexiwordle_v1');
+            if (s) return JSON.parse(s);
+        } catch(e) {}
+        return defaultState();
+    }
+
+    function saveState() {
+        localStorage.setItem('lexiwordle_v1', JSON.stringify(state));
+    }
+
+    // ─── Evaluate ─────────────────────────────────────────────────────────────
+    function evaluateGuess(guess, word) {
+        const result = Array(WORD_LENGTH).fill('absent');
+        const wordArr = word.split('');
+        const guessArr = guess.split('');
+        const used = Array(WORD_LENGTH).fill(false);
+
+        // Pass 1: correct
+        for (let i = 0; i < WORD_LENGTH; i++) {
+            if (guessArr[i] === wordArr[i]) {
+                result[i] = 'correct';
+                used[i] = true;
+                guessArr[i] = null;
+            }
+        }
+        // Pass 2: present
+        for (let i = 0; i < WORD_LENGTH; i++) {
+            if (result[i] === 'correct') continue;
+            for (let j = 0; j < WORD_LENGTH; j++) {
+                if (!used[j] && guessArr[i] === wordArr[j]) {
+                    result[i] = 'present';
+                    used[j] = true;
+                    break;
+                }
+            }
+        }
+        return result;
+    }
+
+    function getKeyStates(wState, word) {
+        const map = {};
+        wState.guesses.forEach(guess => {
+            const eval_ = evaluateGuess(guess, word);
+            for (let i = 0; i < guess.length; i++) {
+                const ch = guess[i], ns = eval_[i], ex = map[ch];
+                if (ex === 'correct') continue;
+                if (ex === 'present' && ns === 'absent') continue;
+                map[ch] = ns;
+            }
+        });
+        return map;
+    }
+
+    // ─── Render: main page ────────────────────────────────────────────────────
+    function renderMainPage() {
+        const grid = document.getElementById('wordles-grid');
+        grid.innerHTML = '';
+
+        WORDLES.forEach((w, i) => {
+            const s = state.wordles[i];
+            const card = document.createElement('div');
+            card.className = 'wordle-card' + (s.solved ? ' solved' : '');
+            card.innerHTML = s.solved
+                ? `<div class="card-check">&#10003;</div>
+                   <div class="card-word">${w.word}</div>
+                   <div class="card-label">${w.label}</div>`
+                : `<div class="card-question">?</div>
+                   <div class="card-label">${w.label}</div>`;
+            card.addEventListener('click', () => openModal(i));
+            grid.appendChild(card);
+        });
+
+        renderFinalBoss();
+    }
+
+    function renderFinalBoss() {
+        const allSolved = state.wordles.every(w => w.solved);
+        const fs = state.final;
+        const card = document.getElementById('final-boss-card');
+        const dots = WORDLES.map((_, i) =>
+            `<div class="progress-dot${state.wordles[i].solved ? ' done' : ''}"></div>`
+        ).join('');
+
+        if (fs.solved) {
+            card.className = 'final-boss-card completed';
+            card.innerHTML = `
+                <div class="final-boss-title active">Final Boss</div>
+                <div class="final-boss-word">${FINAL.word}</div>
+                <div class="card-label" style="color:#ff6b9d;margin-top:4px;">Completed!</div>`;
+            card.addEventListener('click', () => openModal(4));
+        } else if (allSolved) {
+            card.className = 'final-boss-card unlocked';
+            card.innerHTML = `
+                <div class="final-boss-title active">Final Boss</div>
+                <div class="lock-icon">UNLOCKED</div>
+                <div class="card-label" style="color:#ff6b9d;">The lock is broken &mdash; dare you try?</div>
+                <div class="progress-bar">${dots}</div>`;
+            card.addEventListener('click', () => openModal(4));
+        } else {
+            card.className = 'final-boss-card';
+            card.innerHTML = `
+                <div class="final-boss-title">Final Boss</div>
+                <div class="lock-icon">LOCKED</div>
+                <div class="final-boss-locked-text">Solve all 4 wordles to unlock</div>
+                <div class="progress-bar">${dots}</div>`;
+        }
+    }
+
+    // ─── Render: modal ────────────────────────────────────────────────────────
+    function renderGrid(wState, word) {
+        const grid = document.getElementById('game-grid');
+        grid.innerHTML = '';
+        const isOver = wState.solved || wState.failed;
+
+        for (let r = 0; r < MAX_GUESSES; r++) {
+            const row = document.createElement('div');
+            row.className = 'guess-row';
+            row.id = `row-${r}`;
+            const guess = wState.guesses[r];
+
+            for (let c = 0; c < WORD_LENGTH; c++) {
+                const tile = document.createElement('div');
+                tile.className = 'tile';
+                tile.id = `tile-${r}-${c}`;
+
+                if (guess) {
+                    const ev = evaluateGuess(guess, word);
+                    tile.textContent = guess[c];
+                    tile.classList.add('filled', ev[c]);
+                } else if (r === wState.guesses.length && !isOver) {
+                    const ch = wState.current[c] || '';
+                    tile.textContent = ch;
+                    if (ch) tile.classList.add('filled');
+                }
+                row.appendChild(tile);
+            }
+            grid.appendChild(row);
+        }
+    }
+
+    function renderKeyboard(wState, word) {
+        const kb = document.getElementById('keyboard');
+        kb.innerHTML = '';
+        const keyStates = getKeyStates(wState, word);
+
+        KEY_ROWS.forEach(row => {
+            const rowEl = document.createElement('div');
+            rowEl.className = 'key-row';
+            row.forEach(key => {
+                const btn = document.createElement('button');
+                const isWide = key === 'ENTER' || key === 'DEL';
+                btn.className = 'key' + (isWide ? ' wide' : '');
+                btn.textContent = key;
+                const st = keyStates[key];
+                if (st) btn.classList.add(st);
+                btn.addEventListener('click', () => handleKey(key));
+                rowEl.appendChild(btn);
+            });
+            kb.appendChild(rowEl);
+        });
+    }
+
+    // ─── Open / close modal ───────────────────────────────────────────────────
+    function openModal(index) {
+        const isFinal = index === 4;
+        const allSolved = state.wordles.every(w => w.solved);
+        if (isFinal && !allSolved) return;
+
+        activeIndex = index;
+        const word = isFinal ? FINAL.word : WORDLES[index].word;
+        const label = isFinal ? FINAL.label : WORDLES[index].label;
+        const wState = isFinal ? state.final : state.wordles[index];
+
+        const titleEl = document.getElementById('modal-title');
+        titleEl.textContent = label;
+        titleEl.className = 'modal-title' + (isFinal ? ' final' : '');
+
+        // Clues for final boss
+        const cluesSection = document.getElementById('clues-section');
+        if (isFinal) {
+            document.getElementById('clues-list').innerHTML =
+                WORDLES.map(w => `<span class="clue-word">${w.word}</span>`).join('');
+            cluesSection.style.display = 'block';
+        } else {
+            cluesSection.style.display = 'none';
+        }
+
+        // Result
+        const resultEl = document.getElementById('result-message');
+        if (wState.solved) {
+            resultEl.style.display = 'block';
+            resultEl.className = 'result-message win' + (isFinal ? ' final' : '');
+            resultEl.textContent = isFinal
+                ? 'You figured it out! You cracked the final boss!'
+                : 'Solved! Well done';
+        } else if (wState.failed) {
+            resultEl.style.display = 'block';
+            resultEl.className = 'result-message lose';
+            resultEl.textContent = `The word was ${word}`;
+        } else {
+            resultEl.style.display = 'none';
+        }
+
+        renderGrid(wState, word);
+        renderKeyboard(wState, word);
+        document.getElementById('modal-overlay').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('modal-overlay').classList.remove('active');
+        activeIndex = null;
+    }
+
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-overlay').addEventListener('click', e => {
+        if (e.target === document.getElementById('modal-overlay')) closeModal();
+    });
+
+    // ─── Input ────────────────────────────────────────────────────────────────
+    function handleKey(key) {
+        if (activeIndex === null) return;
+        const isFinal = activeIndex === 4;
+        const wState = isFinal ? state.final : state.wordles[activeIndex];
+        const word = isFinal ? FINAL.word : WORDLES[activeIndex].word;
+
+        if (wState.solved || wState.failed) return;
+
+        if (key === 'DEL' || key === 'Backspace') {
+            wState.current = wState.current.slice(0, -1);
+        } else if (key === 'ENTER' || key === 'Enter') {
+            submitGuess(wState, word, isFinal);
+            return;
+        } else if (/^[A-Za-z]$/.test(key) && wState.current.length < WORD_LENGTH) {
+            wState.current += key.toUpperCase();
+            // Pop animation on the tile just filled
+            const tileEl = document.getElementById(`tile-${wState.guesses.length}-${wState.current.length - 1}`);
+            if (tileEl) {
+                tileEl.classList.remove('pop');
+                void tileEl.offsetWidth;
+                tileEl.classList.add('pop');
+                tileEl.addEventListener('animationend', () => tileEl.classList.remove('pop'), { once: true });
+            }
+        } else {
+            return;
+        }
+
+        saveState();
+        renderGrid(wState, word);
+        renderKeyboard(wState, word);
+    }
+
+    function submitGuess(wState, word, isFinal) {
+        const guess = wState.current;
+        if (guess.length < WORD_LENGTH) {
+            showToast('Not enough letters');
+            shakeRow(wState.guesses.length);
+            return;
+        }
+
+        wState.guesses.push(guess);
+        wState.current = '';
+
+        if (guess === word) {
+            wState.solved = true;
+        } else if (wState.guesses.length >= MAX_GUESSES) {
+            wState.failed = true;
+        }
+
+        saveState();
+        renderGrid(wState, word);
+        renderKeyboard(wState, word);
+
+        const resultEl = document.getElementById('result-message');
+        if (wState.solved) {
+            resultEl.style.display = 'block';
+            resultEl.className = 'result-message win' + (isFinal ? ' final' : '');
+            resultEl.textContent = isFinal
+                ? 'You figured it out! You cracked the final boss!'
+                : 'Solved! Well done';
+            renderMainPage();
+        } else if (wState.failed) {
+            resultEl.style.display = 'block';
+            resultEl.className = 'result-message lose';
+            resultEl.textContent = `The word was ${word}`;
+            renderMainPage();
+        }
+    }
+
+    function shakeRow(rowIndex) {
+        const tiles = document.querySelectorAll(`#row-${rowIndex} .tile`);
+        tiles.forEach(t => {
+            t.classList.remove('shake');
+            void t.offsetWidth;
+            t.classList.add('shake');
+            t.addEventListener('animationend', () => t.classList.remove('shake'), { once: true });
+        });
+    }
+
+    // ─── Toast ────────────────────────────────────────────────────────────────
+    let toastTimer;
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    // ─── Physical keyboard ────────────────────────────────────────────────────
+    document.addEventListener('keydown', e => {
+        if (activeIndex === null) return;
+        if (e.key === 'Escape')     { closeModal(); return; }
+        if (e.key === 'Enter')      { handleKey('Enter'); return; }
+        if (e.key === 'Backspace')  { handleKey('Backspace'); return; }
+        if (/^[a-zA-Z]$/.test(e.key)) handleKey(e.key);
+    });
+
+    // ─── Init ─────────────────────────────────────────────────────────────────
+    renderMainPage();
+</script>
+</body>
+</html>
