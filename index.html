@@ -340,6 +340,16 @@
             color: #ff6b9d;
         }
 
+        .reveal-image {
+            display: block;
+            width: 160px;
+            height: 160px;
+            border-radius: 16px;
+            margin: 14px auto 0;
+            object-fit: cover;
+            animation: pop 0.3s ease;
+        }
+
         .result-message.lose {
             background: #1f0a0a;
             border: 1px solid #8b3a3a;
@@ -533,7 +543,7 @@
 <script>
     // ─── Config ───────────────────────────────────────────────────────────────
     const WORDLES = [
-        { word: 'SPICY', label: "Roll'd" },
+        { word: 'ZESTY', label: "Roll'd" },
         { word: 'FLAKE', label: 'Blitz Bar' },
         { word: 'SWELL', label: 'Beach' },
         { word: 'BOARD', label: 'Cheese' },
@@ -753,9 +763,11 @@
         if (wState.solved) {
             resultEl.style.display = 'block';
             resultEl.className = 'result-message win' + (isFinal ? ' final' : '');
-            resultEl.textContent = isFinal
-                ? 'You figured it out! You cracked the final boss!'
-                : 'Solved! Well done';
+            if (isFinal) {
+                resultEl.innerHTML = 'You figured it out! You cracked the final boss!<br><img class="reveal-image" src="airbnb.png" alt="Surprise!">';
+            } else {
+                resultEl.textContent = 'Solved! Well done';
+            }
         } else if (wState.failed) {
             resultEl.style.display = 'block';
             resultEl.className = 'result-message lose';
@@ -837,9 +849,11 @@
         if (wState.solved) {
             resultEl.style.display = 'block';
             resultEl.className = 'result-message win' + (isFinal ? ' final' : '');
-            resultEl.textContent = isFinal
-                ? 'You figured it out! You cracked the final boss!'
-                : 'Solved! Well done';
+            if (isFinal) {
+                resultEl.innerHTML = 'You figured it out! You cracked the final boss!<br><img class="reveal-image" src="airbnb.png" alt="Surprise!">';
+            } else {
+                resultEl.textContent = 'Solved! Well done';
+            }
             renderMainPage();
         } else if (wState.failed) {
             resultEl.style.display = 'block';
